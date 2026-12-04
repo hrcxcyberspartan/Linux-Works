@@ -1,0 +1,6 @@
+# this is a env variable
+PULSE_LATENCY_MSEC=60
+
+if you want to run a wine program
+
+PULSE_LATENCY_MSEC=60 wine program.exe
