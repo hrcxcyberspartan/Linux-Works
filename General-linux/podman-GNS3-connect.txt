@@ -1,0 +1,44 @@
+GNS3 + PODMAN CONNECTIVITY REFERENCE (X-PC, Debian 13)
+========================================================
+
+STATUS
+- Podman API socket: active (user service, no root needed)
+- GNS3 detects Podman through a symlink workaround
+- Running a GNS3 Docker node end to end: NOT YET VERIFIED
+
+PODMAN SOCKET
+  Enable:  systemctl --user enable --now podman.socket
+  Status:  systemctl --user status podman.socket
+  Path:    /run/user/1000/podman/podman.sock
+  Verify:  ls -l /run/user/1000/podman/podman.sock
+
+GNS3 CONNECTION (WORKAROUND)
+GNS3 hardcodes /var/run/docker.sock and ignores DOCKER_HOST.
+  Create:  sudo ln -s /run/user/1000/podman/podman.sock /var/run/docker.sock
+  Remove:  sudo rm /var/run/docker.sock
+
+NOTES
+- DOCKER_HOST export does NOT work with GNS3. It only affects
+  terminal tools, and only in the shell where it was set.
+- The symlink breaks at logout, because the runtime directory
+  /run/user/1000 disappears. After logging back in, check the
+  socket status first.
+- The symlink exposes your user Podman socket at a system path.
+  Remove it when not using GNS3 Docker nodes.
+- Never expose the Podman socket over TCP.
+
+GNS3 SYMPTOMS AND FIXES
+- Empty Docker preferences page: GNS3 has not detected an engine.
+  Check the symlink and socket status.
+- "Cannot connect to unix socket /var/run/docker.sock":
+  symlink missing, or socket not active.
+
+RECOMMENDED LAB APPROACH
+- Run containers with Podman, outside GNS3.
+- Connect them to the GNS3 topology through a Cloud node
+  bridged to the Podman network.
+- Use GNS3 Docker nodes only for testing (e.g. Alpine).
+
+FUTURE
+- Check GNS3 release notes for native Podman support. If added,
+  remove the symlink and let GNS3 detect the socket directly.
