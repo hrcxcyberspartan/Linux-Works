@@ -15,3 +15,10 @@ in /etc/fstab
 ~/targetpath (virt-manager)  /home/user/path  virtiofs  defaults,nofail   0   0
 To test 
 sudo mount -a
+
+
+
+sudo mkdir -p /mnt/shared
+sudo mount -t virtiofs shared /mnt/shared
+in /etc/fstab
+shared  /mnt/shared  virtiofs  defaults  0  0
